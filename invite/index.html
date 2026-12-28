@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Play Tuckit with me!</title>
+	<meta name="description" content="Open this link and we're friends in the game.">
+	<meta name="robots" content="noindex">
+	<!-- what a chat shows under the link -->
+	<meta property="og:title" content="Play Tuckit with me!">
+	<meta property="og:description" content="Open this link and we're friends in the game.">
+	<meta property="og:image" content="https://and-games-studio.github.io/tuckit/images/invite.png">
+	<meta property="og:type" content="website">
+	<link rel="icon" href="../images/invite.png" type="image/png">
+	<link rel="stylesheet" href="../style.css">
+	<style>
+		/* the game's candy look: its sky, a cream card, yellow buttons */
+		html, body { background: #38b6ff; }
+		body { min-height: 100vh; background: linear-gradient(#1a7fea, #38b6ff 45%, #8adfff); color: #10306b; }
+		main { max-width: 440px; margin: 0 auto; padding: 32px 20px; background: none; border: 0; border-radius: 0; box-shadow: none; text-align: center; }
+		.hero img { width: 124px; height: 124px; margin-bottom: 6px; box-shadow: 0 6px 0 rgba(11, 59, 140, 0.35); }
+		.logo { color: #ffffff; text-shadow: 0 3px 0 #ff5fa8, 0 6px 0 #c2247a; }
+		.card { margin: 26px 0 0; padding: 24px 22px 20px; background: #fff8ee; border: 0; border-radius: 26px; box-shadow: 0 6px 0 #e6cba5; }
+		h1 { font-size: 28px; margin: 0 0 6px; }
+		p { margin: 6px 0; color: #4a648f; font-size: 17px; line-height: 1.45; }
+		.button { display: block; width: 100%; min-width: 0; margin: 16px 0 12px; padding: 13px 20px; color: #10306b; background: linear-gradient(#ffe96a, #ffc21a); box-shadow: 0 6px 0 #d98a00; }
+		.button.plain { margin-top: 12px; background: #f1dfc4; box-shadow: none; font-size: 18px; padding: 10px 20px; }
+		.code { font-family: "Baloo 2", system-ui, sans-serif; font-weight: 800; color: #10306b; letter-spacing: 0.06em; white-space: nowrap; }
+		footer { color: #10306b; }
+		[hidden] { display: none !important; }
+	</style>
+</head>
+<body>
+	<main>
+		<div class="hero">
+			<img src="../images/invite.png" alt="">
+			<span class="logo">Tuckit</span>
+		</div>
+
+		<div class="card">
+			<h1 id="title">A friend invites you to play!</h1>
+			<p id="text">Open the game and the two of you are friends.</p>
+			<a class="button" id="open" href="#">Open Tuckit</a>
+			<p id="manual">In the game you can also type this code, on the Friends page: <span class="code" id="code"></span></p>
+		</div>
+
+		<div class="card" id="get">
+			<p>Don't have the game yet? It's free.</p>
+			<a class="button plain" id="play" href="https://play.google.com/store/apps/details?id=games.and.tuckit">Get it on Google Play</a>
+			<a class="button plain" id="appstore" href="https://apps.apple.com/app/id6833639593">Download on the App Store</a>
+			<p id="then">Then open this link again, and you're friends.</p>
+		</div>
+	</main>
+	<footer>
+		<a href="../privacy/">Privacy policy</a>
+		<a href="../terms/">Terms of service</a>
+		<p>© 2026 And Games</p>
+	</footer>
+
+	<script>
+		// The link carries the friend's code: ?f=UHBFZRT3 (the game's Services/InviteLink).
+		var params = new URLSearchParams(location.search);
+		var code = (params.get("f") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+		var android = /Android/i.test(navigator.userAgent), apple = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+		var at = function (id) { return document.getElementById(id); };
+
+		// only this phone's store; both on a computer
+		at("appstore").hidden = android;
+		at("play").hidden = apple;
+
+		if (code.length !== 8) {
+			at("title").textContent = "This invite is not complete";
+			at("text").textContent = "Ask your friend to send you the link again.";
+			at("open").hidden = at("manual").hidden = at("then").hidden = true;
+		} else {
+			at("code").textContent = code.slice(0, 4) + " " + code.slice(4);
+			at("play").href += "&referrer=" + encodeURIComponent("f=" + code);
+			if (!android && !apple) {
+				at("text").textContent = "Open this link on your phone, with Tuckit on it, and the two of you are friends.";
+				at("open").hidden = true;
+			} else {
+				// on Android an intent link opens the game, or comes back here when it isn't installed
+				var back = location.origin + location.pathname + "?f=" + code + "&noapp=1";
+				var link = android
+					? "intent://invite/" + code + "#Intent;scheme=tuckit;package=games.and.tuckit;S.browser_fallback_url=" + encodeURIComponent(back) + ";end"
+					: "tuckit://invite/" + code;
+				at("open").href = link;
+				if (params.get("noapp") === "1") {
+					at("title").textContent = "Get Tuckit and play with your friend!";
+					at("text").textContent = "Install the game, then open this link again: the two of you are friends.";
+					at("open").hidden = at("then").hidden = true;
+				} else if (android) location.href = link;
+			}
+		}
+	</script>
+</body>
+</html>
