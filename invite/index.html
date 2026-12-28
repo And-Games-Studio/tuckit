@@ -45,10 +45,10 @@
 		</div>
 
 		<div class="card" id="get">
-			<p>Don't have the game yet? It's free.</p>
+			<p>Don't have the game yet? It's free, and at your level 5 you and your friend get 200 coins each.</p>
 			<a class="button plain" id="play" href="https://play.google.com/store/apps/details?id=games.and.tuckit">Get it on Google Play</a>
 			<a class="button plain" id="appstore" href="https://apps.apple.com/app/id6833639593">Download on the App Store</a>
-			<p id="then">Then open this link again, and you're friends.</p>
+			<p id="then">Then open this link again on your phone, and you're friends.</p>
 		</div>
 	</main>
 	<footer>
@@ -74,7 +74,16 @@
 			at("open").hidden = at("manual").hidden = at("then").hidden = true;
 		} else {
 			at("code").textContent = code.slice(0, 4) + " " + code.slice(4);
+			// Google Play hands this on to the game once it is installed (Services/InstallInvite)
 			at("play").href += "&referrer=" + encodeURIComponent("f=" + code);
+			if (android) at("then").textContent = "Install it from here and you're friends as soon as it starts.";
+			if (apple) {
+				// the App Store hands nothing on: the link is copied, for the game's "Paste"
+				at("then").textContent = "Then open this link again, or in the game tap Friends, a friend's code, Paste.";
+				at("appstore").addEventListener("click", function () {
+					if (navigator.clipboard) navigator.clipboard.writeText(location.origin + location.pathname + "?f=" + code).catch(function () {});
+				});
+			}
 			if (!android && !apple) {
 				at("text").textContent = "Open this link on your phone, with Tuckit on it, and the two of you are friends.";
 				at("open").hidden = true;
@@ -87,8 +96,9 @@
 				at("open").href = link;
 				if (params.get("noapp") === "1") {
 					at("title").textContent = "Get Tuckit and play with your friend!";
-					at("text").textContent = "Install the game, then open this link again: the two of you are friends.";
+					at("text").textContent = "The two of you are friends as soon as the game starts.";
 					at("open").hidden = at("then").hidden = true;
+					at("play").classList.remove("plain");
 				} else if (android) location.href = link;
 			}
 		}
